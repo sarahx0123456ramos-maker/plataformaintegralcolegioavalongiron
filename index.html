@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Plataforma Estudiantil - Colegio Avalon</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        
+        body {
+            background: linear-gradient(rgba(24, 43, 73, 0.6), rgba(24, 43, 73, 0.6)), url('https://images.unsplash.com/photo-1580582932707-520aed937b7b?auto=format&fit=crop&w=1920&q=80') no-repeat center center fixed;
+            background-size: cover;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .login-wrapper {
+            background: rgba(255, 255, 255, 0.95);
+            width: 380px;
+            padding: 40px 30px;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+            text-align: center;
+        }
+
+        .logo-container img {
+            width: 110px;
+            height: 110px;
+            object-fit: cover;
+            border-radius: 50%;
+            border: 3px solid #1b365d;
+            margin-bottom: 15px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+        }
+
+        .login-wrapper h2 {
+            color: #1b365d;
+            margin-bottom: 25px;
+            font-size: 20px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+            text-align: left;
+        }
+
+        .input-group label {
+            font-size: 13px;
+            color: #4a5568;
+            font-weight: 600;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 12px;
+            margin-top: 5px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        .input-group input:focus {
+            border-color: #1b365d;
+        }
+
+        .btn-entrar {
+            width: 100%;
+            padding: 12px;
+            background: #f59e0b;
+            color: #fff;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: background 0.3s;
+        }
+
+        .btn-entrar:hover {
+            background: #d97706;
+        }
+
+        #error-msg {
+            color: #dc2626;
+            font-size: 13px;
+            margin-top: 15px;
+        }
+
+        #dashboard {
+            display: none;
+            width: 100vw;
+            height: 100vh;
+            background: #f1f5f9;
+            position: absolute;
+            top: 0;
+            left: 0;
+            overflow-y: auto;
+        }
+
+        .header-bar {
+            background: #1b365d;
+            color: white;
+            padding: 12px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .header-brand {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .header-brand img {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            border: 2px solid #f59e0b;
+            object-fit: cover;
+        }
+
+        .main-layout {
+            display: flex;
+            height: calc(100vh - 69px);
+        }
+
+        .sidebar {
+            width: 250px;
+            background: white;
+            border-right: 1px solid #e2e8f0;
+            padding: 20px 0;
+        }
+
+        .sidebar-menu-item {
+            padding: 12px 20px;
+            color: #334155;
+            cursor: pointer;
+            font-weight: 500;
+            border-left: 4px solid transparent;
+            transition: all 0.2s;
+        }
+
+        .sidebar-menu-item:hover, .sidebar-menu-item.active {
+            background: #f8fafc;
+            color: #1b365d;
+            border-left-color: #f59e0b;
+        }
+
+        .content-area {
+            flex: 1;
+            padding: 30px;
+            overflow-y: auto;
+        }
+
+        .card-panel {
+            background: white;
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+
+        .circular-container {
+            background: #fff;
+            border: 1px solid #cbd5e1;
+            padding: 35px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .circular-header {
+            text-align: center;
+            border-bottom: 2px solid #1b365d;
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        .circular-header img.escudo-circ {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 70px;
+            height: 70px;
+            object-fit: cover;
+            border-radius: 50%;
+        }
+
+        .circular-header h3 {
+            color: #1b365d;
+            font-size: 20px;
+            text-transform: uppercase;
+        }
+
+        .circular-header p {
+            color: #64748b;
+            font-size: 13px;
+        }
+
+        .circular-info {
+            margin-bottom: 20px;
+            font-size: 14px;
+            color: #334155;
+            line-height: 1.6;
+        }
+
+        .circular-body {
+            font-size: 14px;
+            color: #1e293b;
+            line-height: 1.8;
+            text-align: justify;
+            margin-bottom: 30px;
+        }
+
+        .circular-firma {
+            margin-top: 30px;
+        }
+
+        .firma-imagen {
+            font-family: 'Brush Script MT', cursive, sans-serif;
+            font-size: 28px;
+            color: #1b365d;
+            margin: 10px 0;
+            letter-spacing: 2px;
+        }
+
+        .btn-salir {
+            background: #ef4444;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Pantalla de Inicio de Sesión -->
+    <div class="login-wrapper" id="auth-card">
+        <div class="logo-container">
+            <!-- Escudo institucional personalizado con texto Avalon Girón -->
+            <svg width="110" height="110" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="100" cy="100" r="95" fill="#1b365d" stroke="#f59e0b" stroke-width="8"/>
+                <circle cx="100" cy="100" r="82" fill="#ffffff"/>
+                <path d="M 60,110 Q 100,60 140,110" fill="none" stroke="#1b365d" stroke-width="6"/>
+                <text x="100" y="75" font-family="'Segoe UI', Tahoma, sans-serif" font-weight="bold" font-size="22" fill="#1b365d" text-anchor="middle">AVALON</text>
+                <text x="100" y="130" font-family="'Segoe UI', Tahoma, sans-serif" font-weight="bold" font-size="20" fill="#f59e0b" text-anchor="middle">GIRÓN</text>
+                <text x="100" y="155" font-family="'Segoe UI', Tahoma, sans-serif" font-size="11" fill="#64748b" text-anchor="middle">COLOMBIA</text>
+            </svg>
+        </div>
+        <h2>Colegio Avalon</h2>
+        
+        <div class="input-group">
+            <label>Usuario</label>
+            <input type="text" id="codigo" placeholder="Digite usuario">
+        </div>
+        
+        <div class="input-group">
+            <label>Contraseña</label>
+            <input type="password" id="password" placeholder="Digite la contraseña">
+        </div>
+
+        <button class="btn-entrar" onclick="loginEstudiante()">Entrar</button>
+        <p id="error-msg"></p>
+    </div>
+
+    <!-- Panel / Portal Académico Principal -->
+    <div id="dashboard">
+        <div class="header-bar">
+            <div class="header-brand">
+                <svg width="45" height="45" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" style="border-radius: 50%; border: 2px solid #f59e0b; background: #fff;">
+                    <circle cx="100" cy="100" r="95" fill="#1b365d" stroke="#f59e0b" stroke-width="8"/>
+                    <circle cx="100" cy="100" r="82" fill="#ffffff"/>
+                    <text x="100" y="75" font-family="'Segoe UI', Tahoma, sans-serif" font-weight="bold" font-size="22" fill="#1b365d" text-anchor="middle">AVALON</text>
+                    <text x="100" y="130" font-family="'Segoe UI', Tahoma, sans-serif" font-weight="bold" font-size="20" fill="#f59e0b" text-anchor="middle">GIRÓN</text>
+                </svg>
+                <h2 style="font-size: 18px; letter-spacing: 0.5px;">Colegio Avalon - Plataforma Estudiantil</h2>
+            </div>
+            <div>
+                <span id="header-student-name" style="margin-right: 15px; font-weight: 600;"></span>
+                <button class="btn-salir" onclick="logout()">Cerrar Sesión</button>
+            </div>
+        </div>
+
+        <div class="main-layout">
+            <!-- Menú lateral -->
+            <div class="sidebar">
+                <div class="sidebar-menu-item active" onclick="switchTab('inicio')">🏠 Inicio</div>
+                <div class="sidebar-menu-item" onclick="switchTab('avisos')">📢 Avisos Importantes</div>
+                <div class="sidebar-menu-item" onclick="switchTab('tareas')">📚 Tareas y Actividades</div>
+                <div class="sidebar-menu-item" onclick="switchTab('horarios')">⏰ Horarios y Jornada</div>
+            </div>
+
+            <!-- Contenido Dinámico -->
+            <div class="content-area">
+                
+                <!-- Pestaña Inicio -->
+                <div id="tab-inicio" class="card-panel">
+                    <h3 style="color: #1b365d; margin-bottom: 10px;">¡Bienvenido/a a tu plataforma institucional!</h3>
+                    <p style="color: #475569; margin-bottom: 15px;">Estudiante: <strong id="student-name"></strong> | Grupo: <strong id="student-group"></strong></p>
+                    <hr style="border: 0; border-top: 1px solid #e2e8f0; margin: 15px 0;">
+                    <p style="color: #64748b;">Utiliza el menú de la izquierda para navegar entre los avisos institucionales, tareas y consultar la información de tu jornada escolar.</p>
+                </div>
+
+                <!-- Pestaña Avisos Importantes (Circular N° 1) -->
+                <div id="tab-avisos" class="card-panel" style="display: none;">
+                    <div class="circular-container">
+                        <div class="circular-header">
+                            <svg width="70" height="70" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" class="escudo-circ" style="background: #fff;">
+                                <circle cx="100" cy="100" r="95" fill="#1b365d" stroke="#f59e0b" stroke-width="8"/>
+                                <circle cx="100" cy="100" r="82" fill="#ffffff"/>
+                                <text x="100" y="75" font-family="'Segoe UI', Tahoma, sans-serif" font-weight="bold" font-size="22" fill="#1b365d" text-anchor="middle">AVALON</text>
+                                <text x="100" y="130" font-family="'Segoe UI', Tahoma, sans-serif" font-weight="bold" font-size="20" fill="#f59e0b" text-anchor="middle">GIRÓN</text>
+                            </svg>
+                            <h3>Colegio Avalon</h3>
+                            <p>San Juan Girón - Santander</p>
+                            <p style="font-size: 11px; color: #94a3b8; margin-top: 2px;">Código DANE: 168307001061 | Nit. 804.005.438-1</p>
+                        </div>
+
+                        <div style="text-align: right; margin-bottom: 15px;">
+                            <h4 style="color: #1b365d; font-size: 15px;">CIRCULAR N° 01</h4>
+                            <p style="color: #64748b; font-size: 13px;">San Juan Girón, 16 de agosto de 2026</p>
+                        </div>
+
+                        <div class="circular-info">
+                            <p><strong>PARA:</strong> Padres/Madres de Familia y/o Acudientes y Estudiantes</p>
+                            <p><strong>DE:</strong> Rectoría</p>
+                            <p><strong>ASUNTO:</strong> Modificación de Jornada por Reunión de Maestros</p>
+                        </div>
+
+                        <div class="circular-body">
+                            <p>Me permito <strong>comunicar a la comunidad educativa</strong> que, debido a una <strong>reunión de maestros</strong> programada por la institución, se modifica la jornada escolar para el día de hoy. Por consiguiente, los estudiantes ingresarán a la <strong>3ª (tercera) hora</strong> de clases habitual.</p>
+                            <br>
+                            <p>Agradecemos de antemano su comprensión, atención y el seguimiento continuo a las directrices de nuestra institución para garantizar el bienestar de todos nuestros estudiantes.</p>
+                        </div>
+
+                        <div class="circular-firma">
+                            <p style="font-size: 13px; color: #64748b;">Atentamente,</p>
+                            <div class="firma-imagen">Giselle Saray R.</div>
+                            <p style="font-weight: bold; color: #1b365d; font-size: 14px;">GISELLE SARAY RAMOS DELGADO</p>
+                            <p style="font-size: 13px; color: #64748b;">Rectora</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Pestaña Tareas -->
+                <div id="tab-tareas" class="card-panel" style="display: none;">
+                    <h3 style="color: #1b365d; margin-bottom: 15px;">📚 Tareas y Actividades</h3>
+                    <p style="color: #64748b;">No hay eventos o tareas pendientes para esta semana.</p>
+                </div>
+
+                <!-- Pestaña Horarios -->
+                <div id="tab-horarios" class="card-panel" style="display: none;">
+                    <h3 style="color: #1b365d; margin-bottom: 15px;">⏰ Información de Jornada</h3>
+                    <p style="color: #475569;" id="student-horario"></p>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const estudiantesDB = {
+            "1033": { nombre: "Sebastián Morales Cárdenas", grupo: "Grado 7-4", horario: "Jornada Tarde - Entrada: 12:30 pm a 6:30 pm (Recreo a las 3:30 pm)" },
+            "2012": { nombre: "Juan David Ramírez Castro", grupo: "Grado 7-4", horario: "Jornada Tarde - Entrada: 12:30 pm a 6:30 pm (Recreo a las 3:30 pm)" },
+            "3089": { nombre: "Valentina Rodríguez Gómez", grupo: "Grado 7-4", horario: "Jornada Tarde - Entrada: 12:30 pm a 6:30 pm (Recreo a las 3:30 pm)" },
+            "4890": { nombre: "Camila Sánchez Moreno", grupo: "Grado 7-4", horario: "Jornada Tarde - Entrada: 12:30 pm a 6:30 pm (Recreo a las 3:30 pm)" },
+            "5998": { nombre: "Laura Torres Díaz", grupo: "Grado 7-4", horario: "Jornada Tarde - Entrada: 12:30 pm a 6:30 pm (Recreo a las 3:30 pm)" },
+            "1673": { nombre: "Camila González Vargas", grupo: "Grado 11-3", horario: "Jornada Mañana - Entrada: 6:00 am a 12:00 pm (Recreo a las 8:45 am)" },
+            "2983": { nombre: "Daniel Hernández Rojas", grupo: "Grado 11-3", horario: "Jornada Mañana - Entrada: 6:00 am a 12:00 pm (Recreo a las 8:45 am)" },
+            "3376": { nombre: "Isabella Jiménez Herrera", grupo: "Grado 11-3", horario: "Jornada Mañana - Entrada: 6:00 am a 12:00 pm (Recreo a las 8:45 am)" },
+            "4364": { nombre: "Mariana López Torres", grupo: "Grado 11-3", horario: "Jornada Mañana - Entrada: 6:00 am a 12:00 pm (Recreo a las 8:45 am)" },
+            "5948": { nombre: "Santiago Martínez Pérez", grupo: "Grado 11-3", horario: "Jornada Mañana - Entrada: 6:00 am a 12:00 pm (Recreo a las 8:45 am)" }
+        };
+
+        function loginEstudiante() {
+            const codigoInput = document.getElementById('codigo').value.trim();
+            const passInput = document.getElementById('password').value.trim();
+            const errorMsg = document.getElementById('error-msg');
+
+            if (estudiantesDB[codigoInput] && passInput === codigoInput) {
+                const estudiante = estudiantesDB[codigoInput];
+                
+                document.getElementById('auth-card').style.display = 'none';
+                document.getElementById('dashboard').style.display = 'block';
+                
+                document.getElementById('student-name').innerText = estudiante.nombre;
+                document.getElementById('header-student-name').innerText = estudiante.nombre;
+                document.getElementById('student-group').innerText = estudiante.grupo;
+                document.getElementById('student-horario').innerText = estudiante.horario;
+            } else {
+                errorMsg.innerText = "Usuario o contraseña incorrectos.";
+            }
+        }
+
+        function logout() {
+            document.getElementById('auth-card').style.display = 'block';
+            document.getElementById('dashboard').style.display = 'none';
+            document.getElementById('codigo').value = '';
+            document.getElementById('password').value = '';
+            document.getElementById('error-msg').innerText = '';
+            switchTab('inicio');
+        }
+
+        function switchTab(tabName) {
+            document.getElementById('tab-inicio').style.display = 'none';
+            document.getElementById('tab-avisos').style.display = 'none';
+            document.getElementById('tab-tareas').style.display = 'none';
+            document.getElementById('tab-horarios').style.display = 'none';
+
+            document.getElementById('tab-' + tabName).style.display = 'block';
+
+            const items = document.querySelectorAll('.sidebar-menu-item');
+            items.forEach(item => item.classList.remove('active'));
+            event.target.classList.add('active');
+        }
+    </script>
+</body>
+</html>
